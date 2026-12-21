@@ -225,7 +225,7 @@ describe("service worker", () => {
     );
     expect(listening).toEqual([1]);
     expect(foreign).toHaveBeenCalledWith({
-      filename: "",
+      filename: "..",
       conflictAction: "uniquify",
     });
     expect(chrome.downloads.onDeterminingFilename.listeners).toHaveLength(0);
