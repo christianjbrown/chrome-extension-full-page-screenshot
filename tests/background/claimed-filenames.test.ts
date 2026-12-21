@@ -1,6 +1,6 @@
 import { ClaimedFilenames } from "../../src/background/claimed-filenames";
 
-const NO_OPINION = { filename: "", conflictAction: "uniquify" };
+const NO_OPINION = { filename: "..", conflictAction: "uniquify" };
 
 function setUp() {
   const listening = { hold: vi.fn(), release: vi.fn() };

@@ -8,13 +8,16 @@ import type {
 } from "./filename-claims";
 import type { Listening } from "./listening";
 
-// The one answer Chrome reads as no opinion about a download's name. Chromium's
-// DeterminerCallback in downloads_api.cc skips an answer only when the filename
-// is empty and the conflict action is uniquify. Calling suggest() with nothing,
-// or not calling it, reaches that check with no conflict action, so Chrome takes
-// it as a real suggestion of "" that clashes with other extensions' names.
+// The one answer to onDeterminingFilename that Chrome skips. There is no proper
+// way to say "no opinion": staying silent, suggest() with nothing and an empty
+// filename all reach Chromium with no conflict action, which counts as naming
+// the file "" and beats the name another extension chose. A filename that is not
+// safe to save under is blanked by Chromium after the conflict action has been
+// read, and blank with uniquify is what it ignores (DeterminerCallback in
+// chrome/browser/extensions/api/downloads/downloads_api.cc).
+const UNSAFE_FILENAME = "..";
 const NO_OPINION: FilenameSuggestion = {
-  filename: "",
+  filename: UNSAFE_FILENAME,
   conflictAction: CONFLICT_ACTION,
 };
 
