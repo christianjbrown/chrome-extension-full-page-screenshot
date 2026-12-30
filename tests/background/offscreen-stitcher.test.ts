@@ -77,7 +77,7 @@ describe("OffscreenStitcher", () => {
   );
 
   it("throws the stitcher's error", async () => {
-    const { stitcher } = setUp({ ok: false, error: "too big" });
+    const { stitcher } = setUp({ ok: false, sentence: "too big" });
 
     await expect(stitcher.finish()).rejects.toThrow("too big");
   });

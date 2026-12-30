@@ -106,7 +106,7 @@ describe("PageClient", () => {
   );
 
   it("throws what went wrong in the page", async () => {
-    const { page } = setUp({ ok: false, error: "not prepared" });
+    const { page } = setUp({ ok: false, sentence: "not prepared" });
 
     await expect(page.scrollTo(4, 0, false)).rejects.toThrow("not prepared");
   });

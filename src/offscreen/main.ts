@@ -55,7 +55,7 @@ const router = new CommandRouter<OffscreenMessage>(
     new FinishCommand(stitcher),
   ),
   new OwnContextFilter(chrome.runtime.id, TARGETS.offscreen),
-  new SettledResponder(),
+  new SettledResponder(console),
 );
 
 chrome.runtime.onMessage.addListener(

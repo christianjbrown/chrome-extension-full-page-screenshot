@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { PageLayout } from "../shared/page-layout";
 import type { Rect } from "../shared/rect";
 import type { CapturePlan, CapturePlanner } from "./capture-planner";
@@ -27,7 +28,7 @@ function deepestScroll(layout: PageLayout, maxPageHeight: number): number {
 
 function checkCount(scrolls: number[], maxSlices: number): void {
   if (scrolls.length > maxSlices) {
-    throw new Error(TOO_LONG);
+    throw new UserFacingError(TOO_LONG);
   }
 }
 

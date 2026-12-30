@@ -2,14 +2,16 @@ import type { Command } from "../../src/shared/command";
 import { CommandRouter } from "../../src/shared/command-router";
 import { everyCommandOnce } from "../../src/shared/every-command-once";
 import { OwnContextFilter } from "../../src/shared/own-context-filter";
+import { UserFacingError } from "../../src/shared/plain-words";
 import { ReplyUnwrapper } from "../../src/shared/reply-unwrapper";
 import { SettledResponder } from "../../src/shared/settled-responder";
 
+const log = { error: vi.fn() };
 const replyWhenDone = <T>(
   work: Promise<T>,
   reply: (reply: unknown) => void,
 ) => {
-  new SettledResponder().answer(work, reply);
+  new SettledResponder(log).answer(work, reply);
 };
 const unwrap = (reply: unknown, who: string) =>
   new ReplyUnwrapper().read(reply, who);
@@ -25,13 +27,28 @@ describe("SettledResponder", () => {
     });
   });
 
-  it("answers with the reason once the work fails", async () => {
+  it("keeps an unknown error to the console and sends no sentence", async () => {
     const reply = vi.fn();
+    const error = new Error("nope at /tmp/x");
 
-    replyWhenDone(Promise.reject(new Error("nope")), reply);
+    replyWhenDone(Promise.reject(error), reply);
 
     await vi.waitFor(() => {
-      expect(reply).toHaveBeenCalledWith({ ok: false, error: "nope" });
+      expect(reply).toHaveBeenCalledWith({ ok: false, sentence: undefined });
+    });
+    expect(log.error).toHaveBeenCalledWith(expect.any(String), error);
+  });
+
+  it("sends the sentence an error was given for the person", async () => {
+    const reply = vi.fn();
+
+    replyWhenDone(Promise.reject(new UserFacingError("Try another")), reply);
+
+    await vi.waitFor(() => {
+      expect(reply).toHaveBeenCalledWith({
+        ok: false,
+        sentence: "Try another",
+      });
     });
   });
 });
@@ -41,10 +58,18 @@ describe("ReplyUnwrapper", () => {
     expect(unwrap({ ok: true, value: "x" }, "The page")).toBe("x");
   });
 
-  it("throws the other side's error", () => {
-    expect(() => unwrap({ ok: false, error: "broken" }, "The page")).toThrow(
-      "broken",
-    );
+  it("throws the other side's sentence as one for the person", () => {
+    const read = () => unwrap({ ok: false, sentence: "Too big" }, "The page");
+
+    expect(read).toThrow(UserFacingError);
+    expect(read).toThrow("Too big");
+  });
+
+  it("throws a failure with no sentence as one that is not", () => {
+    const read = () => unwrap({ ok: false, error: "raw" }, "The page");
+
+    expect(read).toThrow("The page failed");
+    expect(read).not.toThrow(UserFacingError);
   });
 
   it("returns nothing from a success whose value was left out", () => {
@@ -57,8 +82,7 @@ describe("ReplyUnwrapper", () => {
     "yes",
     {},
     { ok: "true" },
-    { ok: false },
-    { ok: false, error: 7 },
+    { ok: false, sentence: 7 },
   ])("says who did not answer when the reply is %j", (reply) => {
     expect(() => unwrap(reply, "The page")).toThrow("The page did not answer");
   });
@@ -101,7 +125,7 @@ function router() {
   return new CommandRouter<TestMessage>(
     everyCommandOnce<TestMessage>()(new DoubleCommand(), new FailCommand()),
     new OwnContextFilter("me", "here"),
-    new SettledResponder(),
+    new SettledResponder({ error: vi.fn() }),
   );
 }
 
@@ -138,13 +162,13 @@ describe("CommandRouter", () => {
     });
   });
 
-  it("answers with the handler's error", async () => {
+  it("answers with the handler's failure", async () => {
     const reply = vi.fn();
 
     router().route({ target: "here", type: "fail" }, ME, reply);
 
     await vi.waitFor(() => {
-      expect(reply).toHaveBeenCalledWith({ ok: false, error: "failed" });
+      expect(reply).toHaveBeenCalledWith({ ok: false, sentence: undefined });
     });
   });
 
