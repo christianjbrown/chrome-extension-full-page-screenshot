@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { CaptureRule } from "./capture-rule";
 import type {
   BrowserTab,
@@ -24,7 +25,7 @@ export class CapturableTabs implements CaptureTargets {
 
   async targetFor(tab: BrowserTab): Promise<CaptureTarget> {
     if (!isIdentified(tab)) {
-      throw new Error(NO_TAB);
+      throw new UserFacingError(NO_TAB);
     }
     await this.check(urlOf(tab));
     return { tabId: tab.id, windowId: tab.windowId, title: tab.title };
@@ -39,7 +40,7 @@ export class CapturableTabs implements CaptureTargets {
 
   private async checkOne(rule: CaptureRule, url: string): Promise<void> {
     if (await rule.blocks(url)) {
-      throw new Error(rule.reason);
+      throw new UserFacingError(rule.reason);
     }
   }
 }

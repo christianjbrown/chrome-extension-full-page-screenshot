@@ -7,7 +7,7 @@ export interface Responder {
 
 // The other side of a Responder: what a reply carried.
 export interface ReplyReader {
-  // The value, or the other side's error thrown here. Who names the other
-  // side when it gave no answer at all.
+  // The value, or the other side's failure thrown here. Who names the other
+  // side when it gave no answer or no sentence.
   read(reply: unknown, who: string): unknown;
 }

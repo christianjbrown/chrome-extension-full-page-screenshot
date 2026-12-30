@@ -125,7 +125,7 @@ const stitcher = new OffscreenStitcher(
 const router = new CommandRouter<BackgroundMessage>(
   everyCommandOnce<BackgroundMessage>()(new DeviceSchemeCommand(toolbarScheme)),
   new OwnContextFilter(chrome.runtime.id, TARGETS.background),
-  new SettledResponder(),
+  new SettledResponder(console),
 );
 const controller = new ScreenshotController({
   targets: new CapturableTabs([
@@ -169,12 +169,15 @@ const controller = new ScreenshotController({
   ),
   indicator,
   stages,
-  errors: new ChromeErrorExplainer([
-    new OwnPageRefusal(OWN_PAGES_REFUSAL),
-    new WebStoreRefusal(WEB_STORE_REFUSAL),
-    new LocalFileRefusal(LOCAL_FILES_REFUSAL),
-    new LeftTabRefusal(LEFT_TAB_REFUSAL),
-  ]),
+  errors: new ChromeErrorExplainer(
+    [
+      new OwnPageRefusal(OWN_PAGES_REFUSAL),
+      new WebStoreRefusal(WEB_STORE_REFUSAL),
+      new LocalFileRefusal(LOCAL_FILES_REFUSAL),
+      new LeftTabRefusal(LEFT_TAB_REFUSAL),
+    ],
+    console,
+  ),
 });
 
 chrome.action.onClicked.addListener((tab) => {

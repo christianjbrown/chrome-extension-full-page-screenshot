@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import { PNG_TYPE } from "../shared/png";
 import type { Bitmap, Box, Surface, SurfaceFactory } from "./surfaces";
 
@@ -84,7 +85,7 @@ export class OffscreenCanvasSurfaces<
     const canvas = new this.Canvas(width, height);
     const context = canvas.getContext(CONTEXT_2D);
     if (context === null) {
-      throw new Error(tooBig(width, height));
+      throw new UserFacingError(tooBig(width, height));
     }
     return this.surface(canvas, context);
   }

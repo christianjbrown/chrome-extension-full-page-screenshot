@@ -16,8 +16,11 @@ export const isRect = (value: unknown): value is Rect =>
 // A value can be left out of a success, since a message drops undefined fields.
 const isSuccess = (fields: Fields): boolean => fields.ok === true;
 
+const isSentence = (value: unknown): boolean =>
+  value === undefined || typeof value === "string";
+
 const isFailure = (fields: Fields): boolean =>
-  fields.ok === false && typeof fields.error === "string";
+  fields.ok === false && isSentence(fields.sentence);
 
 const isAnswer = (fields: Fields): boolean =>
   isSuccess(fields) || isFailure(fields);

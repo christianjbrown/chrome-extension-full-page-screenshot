@@ -101,7 +101,7 @@ const router = new CommandRouter<PageMessage>(
     new RestoreCommand(controller),
   ),
   new OwnContextFilter(chrome.runtime.id, TARGETS.page),
-  new SettledResponder(),
+  new SettledResponder(console),
 );
 const listener: Listener = (message, sender, reply) =>
   router.route(message, sender, reply);

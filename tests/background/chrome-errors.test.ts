@@ -5,6 +5,10 @@ import {
   OwnPageRefusal,
   WebStoreRefusal,
 } from "../../src/background/chrome-refusals";
+import {
+  GENERIC_SENTENCE,
+  UserFacingError,
+} from "../../src/shared/plain-words";
 
 const REFUSALS = {
   ownPages: "Chrome does not let extensions capture its own pages",
@@ -14,12 +18,16 @@ const REFUSALS = {
   leftTab: "Stay on the tab until the screenshot is done",
 };
 
-const explainer = new ChromeErrorExplainer([
-  new OwnPageRefusal(REFUSALS.ownPages),
-  new WebStoreRefusal(REFUSALS.webStore),
-  new LocalFileRefusal(REFUSALS.localFiles),
-  new LeftTabRefusal(REFUSALS.leftTab),
-]);
+const log = { error: vi.fn() };
+const explainer = new ChromeErrorExplainer(
+  [
+    new OwnPageRefusal(REFUSALS.ownPages),
+    new WebStoreRefusal(REFUSALS.webStore),
+    new LocalFileRefusal(REFUSALS.localFiles),
+    new LeftTabRefusal(REFUSALS.leftTab),
+  ],
+  log,
+);
 const explain = (message: string) => explainer.explain(new Error(message));
 
 describe("ChromeErrorExplainer", () => {
@@ -52,8 +60,16 @@ describe("ChromeErrorExplainer", () => {
     expect(explain(raw)).toBe(friendly);
   });
 
-  it("passes anything else through as it is", () => {
-    expect(explain("FILE_NO_SPACE")).toBe("FILE_NO_SPACE");
-    expect(explainer.explain("plain")).toBe("plain");
+  it.each([
+    new Error("FILE_NO_SPACE"),
+    new TypeError("Cannot read properties of undefined"),
+    "odd thing at /tmp/x",
+  ])("keeps an unknown error to the console: %s", (error) => {
+    expect(explainer.explain(error)).toBe(GENERIC_SENTENCE);
+    expect(log.error).toHaveBeenCalledWith(expect.any(String), error);
+  });
+
+  it("shows a sentence written for the person", () => {
+    expect(explainer.explain(new UserFacingError("Too long"))).toBe("Too long");
   });
 });

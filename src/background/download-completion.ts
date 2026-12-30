@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { DownloadWaiter } from "./download-waiter";
 
 interface DownloadDelta {
@@ -18,20 +19,16 @@ const DOWNLOAD_STATES = {
   complete: "complete",
   interrupted: "interrupted",
 } as const;
-const INTERRUPTED = "Download interrupted";
+// What the person is told. Chrome's code for why goes along as the cause.
+const STOPPED = "Chrome stopped the download";
 
 const stateOf = (delta: DownloadDelta): string | undefined =>
   delta.state?.current;
 
-// Chrome's reason, or a plain one when it gives none.
-const orInterrupted = (reason: string | undefined): string =>
-  reason ?? INTERRUPTED;
+const reasonOf = (delta: DownloadDelta): string | undefined =>
+  delta.error?.current;
 
-const reasonOf = (delta: DownloadDelta): string =>
-  orInterrupted(delta.error?.current);
-
-// Resolves when the download completes, and fails with Chrome's reason when it
-// is interrupted.
+// Resolves when the download completes, and fails when it is interrupted.
 export class DownloadCompletion implements DownloadWaiter {
   constructor(private readonly changes: DownloadChanges) {}
 
@@ -49,7 +46,7 @@ export class DownloadCompletion implements DownloadWaiter {
       const onInterrupted = (delta: DownloadDelta): void => {
         if (stateOf(delta) === DOWNLOAD_STATES.interrupted) {
           stop(() => {
-            reject(new Error(reasonOf(delta)));
+            reject(new UserFacingError(STOPPED, { cause: reasonOf(delta) }));
           });
         }
       };

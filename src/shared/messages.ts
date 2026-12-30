@@ -15,4 +15,6 @@ export type OffscreenMessage = BeginMessage | SliceMessage | FinishMessage;
 
 export type BackgroundMessage = SchemeMessage;
 
-export type Reply<T> = { ok: true; value: T } | { ok: false; error: string };
+// A failure carries a sentence only when one was written for the person.
+export type Reply<T> =
+  { ok: true; value: T } | { ok: false; sentence?: string | undefined };

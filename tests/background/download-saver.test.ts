@@ -82,7 +82,7 @@ describe("DownloadSaver", () => {
     expect(listeners.size).toBe(0);
   });
 
-  it("fails with Chrome's reason when the download is interrupted", async () => {
+  it("fails, keeping Chrome's reason as the cause, when the download is interrupted", async () => {
     const { downloads, emit, listeners, saver } = setUp();
 
     const saving = saver.save("blob:x", "name.png");
@@ -93,7 +93,10 @@ describe("DownloadSaver", () => {
       error: { current: "FILE_NO_SPACE" },
     });
 
-    await expect(saving).rejects.toThrow("FILE_NO_SPACE");
+    await expect(saving).rejects.toMatchObject({
+      message: "Chrome stopped the download",
+      cause: "FILE_NO_SPACE",
+    });
     expect(listeners.size).toBe(0);
   });
 
@@ -130,7 +133,7 @@ describe("DownloadSaver", () => {
     await started(downloads);
     emit({ id: 5, state: { current: "interrupted" } });
 
-    await expect(saving).rejects.toThrow("Download interrupted");
+    await expect(saving).rejects.toThrow("Chrome stopped the download");
   });
 });
 
@@ -174,7 +177,7 @@ describe("DownloadSaver listening for names", () => {
     await started(downloads);
     emit({ id: 5, state: { current: "interrupted" } });
 
-    await expect(saving).rejects.toThrow("Download interrupted");
+    await expect(saving).rejects.toThrow("Chrome stopped the download");
     expect(event.removeListener).toHaveBeenCalledTimes(1);
   });
 
